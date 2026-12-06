@@ -24,25 +24,42 @@ function saveCart() {
   localStorage.setItem('cart', JSON.stringify(cart));
 }
 
+// Создаёт элемент с классом и текстом. Текст задаётся через textContent,
+// поэтому он не может превратиться в HTML-разметку
+function makeElement(tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+
+  if (text !== undefined) {
+    element.textContent = text;
+  }
+
+  return element;
+}
+
 function renderCatalog() {
-  catalogGrid.innerHTML = '';
+  catalogGrid.replaceChildren();
 
   products.forEach(function (product) {
-    const card = document.createElement('article');
-    card.className = 'product-card';
+    const card = makeElement('article', 'product-card');
 
-    card.innerHTML =
-      '<img class="product-card__image" src="' + product.image + '" alt="' + product.name + '">' +
-      '<h3 class="product-card__name">' + product.name + '</h3>' +
-      '<p class="product-card__price">' + product.price + ' ₽/кг</p>' +
-      '<button class="btn" data-id="' + product.id + '">Добавить в корзину</button>';
+    const image = makeElement('img', 'product-card__image');
+    image.src = product.image;
+    image.alt = product.name;
 
+    const name = makeElement('h3', 'product-card__name', product.name);
+    const price = makeElement('p', 'product-card__price', product.price + ' ₽/кг');
+
+    const addBtn = makeElement('button', 'btn', 'Добавить в корзину');
+    addBtn.dataset.id = product.id;
+
+    card.append(image, name, price, addBtn);
     catalogGrid.appendChild(card);
   });
 }
 
 function renderCart() {
-  cartItemsBox.innerHTML = '';
+  cartItemsBox.replaceChildren();
 
   if (cart.length === 0) {
     cartItemsBox.appendChild(cartEmptyText);
@@ -57,18 +74,30 @@ function renderCart() {
 
       const sum = product.price * item.quantity;
 
-      const row = document.createElement('div');
-      row.className = 'cart-item';
+      const row = makeElement('div', 'cart-item');
 
-      row.innerHTML =
-        '<span class="cart-item__name">' + product.name + '</span>' +
-        '<div class="cart-item__controls">' +
-          '<button class="qty-btn" data-action="decrease" data-id="' + product.id + '">-</button>' +
-          '<span class="cart-item__qty">' + item.quantity + '</span>' +
-          '<button class="qty-btn" data-action="increase" data-id="' + product.id + '">+</button>' +
-        '</div>' +
-        '<span class="cart-item__sum">' + sum + ' ₽</span>' +
-        '<button class="remove-btn" data-id="' + product.id + '">Удалить</button>';
+      const name = makeElement('span', 'cart-item__name', product.name);
+
+      const controls = makeElement('div', 'cart-item__controls');
+
+      const decreaseBtn = makeElement('button', 'qty-btn', '-');
+      decreaseBtn.dataset.action = 'decrease';
+      decreaseBtn.dataset.id = product.id;
+
+      const qty = makeElement('span', 'cart-item__qty', item.quantity);
+
+      const increaseBtn = makeElement('button', 'qty-btn', '+');
+      increaseBtn.dataset.action = 'increase';
+      increaseBtn.dataset.id = product.id;
+
+      controls.append(decreaseBtn, qty, increaseBtn);
+
+      const sumEl = makeElement('span', 'cart-item__sum', sum + ' ₽');
+
+      const removeBtn = makeElement('button', 'remove-btn', 'Удалить');
+      removeBtn.dataset.id = product.id;
+
+      row.append(name, controls, sumEl, removeBtn);
 
       cartItemsBox.appendChild(row);
     });
